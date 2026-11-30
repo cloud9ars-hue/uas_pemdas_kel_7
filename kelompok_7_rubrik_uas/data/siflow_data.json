@@ -1,0 +1,15 @@
+{
+  "transaksi": [
+    {
+      "id": 1,
+      "tanggal": "2026-11-30",
+      "waktu": "20:53:33",
+      "jenis": "PEMASUKAN",
+      "item": "Keju",
+      "jumlah": 2,
+      "nominal": 10000,
+      "metodeBayar": "QRIS"
+    }
+  ],
+  "nextId": 2
+}
