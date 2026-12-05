@@ -7,13 +7,10 @@ const MODAL_HARIAN = 200000;
 const VARIAN_LIST = ["Kacang", "Keju", "Cokelat", "Matcha", "Tiramisu"];
 const FILE_DATA = path.join(__dirname, "..", "data", "siflow_data.json");
 
-function getWaktuNow() {
+function getTanggalNow() {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return {
-    tanggal: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-    waktu: `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
-  };
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 function muatData() {
@@ -42,11 +39,10 @@ function tambahTransaksi(
   nominal: number,
   metodeBayar: string
 ) {
-  const { tanggal, waktu } = getWaktuNow();
+  const tanggal = getTanggalNow();
   const trx = {
     id: data.nextId++,
     tanggal,
-    waktu,
     jenis,
     item: itemNama,
     jumlah,
@@ -112,8 +108,8 @@ const rl = readline.createInterface({ input: process.stdin, output: process.stdo
 const tanya = (q: string) => new Promise<string>((res) => rl.question(q, (ans) => res(ans.trim())));
 
 function tampilMenu() {
-  const { tanggal, waktu } = getWaktuNow();
-  console.log(`\n=== SiFlow CLI (${tanggal} ${waktu}) ===`);
+  const tanggal = getTanggalNow();
+  console.log(`\n=== SiFlow CLI (${tanggal}) ===`);
   console.log("1. Catat Pemasukan (Pilih Varian 1-5)");
   console.log("2. Catat Pengeluaran");
   console.log("3. Lihat Daftar Transaksi");
@@ -125,7 +121,7 @@ function tampilMenu() {
 function tampilListTransaksi(list: any[]) {
   for (const t of list) {
     console.log(
-      `#${t.id} | ${t.tanggal} ${t.waktu} | ${t.jenis} | ${t.item} | ${t.jumlah} pcs | ${rp(t.nominal)} | ${t.metodeBayar}`
+      `#${t.id} | ${t.tanggal} | ${t.jenis} | ${t.item} | ${t.jumlah} pcs | ${rp(t.nominal)} | ${t.metodeBayar}`
     );
   }
 }
@@ -165,7 +161,7 @@ async function main() {
         const trx = tambahTransaksi(data, "PEMASUKAN", varianDipilih, jml, total, metode);
 
         console.log(
-          `Data berhasil disimpan: #${trx.id} [${trx.tanggal} ${trx.waktu}] ${trx.item} (${trx.jumlah} pcs) = ${rp(trx.nominal)} [${trx.metodeBayar}]`
+          `Data berhasil disimpan: #${trx.id} [${trx.tanggal}] ${trx.item} (${trx.jumlah} pcs) = ${rp(trx.nominal)} [${trx.metodeBayar}]`
         );
         break;
       }
@@ -185,7 +181,7 @@ async function main() {
         const trx = tambahTransaksi(data, "PENGELUARAN", namaPengeluaran, 1, nom, metode);
 
         console.log(
-          `Data berhasil disimpan: #${trx.id} [${trx.tanggal} ${trx.waktu}] ${trx.item} = ${rp(trx.nominal)} [${trx.metodeBayar}]`
+          `Data berhasil disimpan: #${trx.id} [${trx.tanggal}] ${trx.item} = ${rp(trx.nominal)} [${trx.metodeBayar}]`
         );
         break;
       }
@@ -230,7 +226,7 @@ async function main() {
           hasil = filterTransaksi(data.transaksi, "METODE", nilai);
         } else if (jenis === "3") {
           const tglInput = await tanya("Masukkan tanggal (YYYY-MM-DD, kosongkan untuk hari ini): ");
-          const tanggalCari = tglInput || getWaktuNow().tanggal;
+          const tanggalCari = tglInput || getTanggalNow();
           label = `tanggal ${tanggalCari}`;
           hasil = filterTransaksi(data.transaksi, "TANGGAL", tanggalCari);
         } else if (jenis === "4") {
